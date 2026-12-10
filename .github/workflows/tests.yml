@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow
+
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+
+  byte_level:
+    name: 0️⃣ Byte-level
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Check file permissions
+        run: |
+          test -z "$(find . -type f -not -path './.git/*' -executable)"
+
+      - name: Find non-printable ASCII characters
+        run: |
+          ! LC_ALL=C.UTF-8 find ./src -type f -name '*.rs' -print0 | xargs -0 -- grep -PHn '[^ -~]'
+
+  build:
+    name: 1️⃣ Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check workspace builds
+        run: cargo check --all-features
+
+  unit_tests:
+    name: 2️⃣ Unit and Feature tests
+    needs:
+      - byte_level
+      - build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rust:
+          - stable
+          - "1.99.0"
+        features:
+          - default
+          - all
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.rust }}
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Execute tests (default features)
+        if: matrix.features == 'default'
+        run: cargo test
+
+      - name: Execute tests (all features)
+        if: matrix.features == 'all'
+        run: cargo test --all-features
+
+  static_analysis:
+    name: 3️⃣ Static Analysis
+    needs:
+      - byte_level
+      - build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Execute static analysis
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
+  exported_files:
+    name: 4️⃣ Exported files
+    needs:
+      - byte_level
+      - build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Check exported files
+        run: |
+          FILES=$(cargo package --list)
+          echo "$FILES"
+          ! echo "$FILES" | grep -Eq '^(target/|\.agents/|\.zcode/)'

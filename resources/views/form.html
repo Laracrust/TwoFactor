@@ -1,0 +1,31 @@
+{% extends "two-factor::layout" %}
+
+{% block card_body %}
+    <form method="post">
+        {{ csrf_field() }}
+        <p class="text-center">
+            To continue, open up your Authenticator app and issue your 2FA code.
+        </p>
+        <div class="form-row justify-content-center py-3">
+            {% set failure = message|default("") or error(input) %}
+            {% if failure %}
+                <div class="col-12 alert alert-danger pb-0">
+                    <ul>
+                        <li>{{ failure }}</li>
+                    </ul>
+                </div>
+            {% endif %}
+            <div class="col-sm-8 col-8 mb-3">
+                <input type="text" name="{{ input }}" id="{{ input }}"
+                       class="{{ "is-invalid" if failure }} form-control form-control-lg"
+                       minlength="6" placeholder="123456" required>
+            </div>
+            <div class="w-100"></div>
+            <div class="col-auto mb-3">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    Confirm code
+                </button>
+            </div>
+        </div>
+    </form>
+{% endblock %}

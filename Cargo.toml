@@ -1,0 +1,42 @@
+[package]
+name = "laracrust-two-factor"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+description = "On-premises Two-Factor Authentication (TOTP) for Laravel Rust."
+repository = "https://github.com/Laracrust/TwoFactor"
+keywords = ["laravel", "authentication", "2fa", "totp", "two-factor"]
+include = [
+    "src/**",
+    "database/**",
+    "resources/**",
+    "build.rs",
+    "Cargo.toml",
+    "README.md",
+    "LICENSE",
+]
+
+[features]
+# The framework refuses `database` without a driver, so the package forwards the app's choice.
+default = ["sqlite"]
+sqlite = ["laravel-rust/database-sqlite"]
+postgres = ["laravel-rust/database-postgres"]
+mysql = ["laravel-rust/database-mysql"]
+
+[dependencies]
+laravel-rust = { version = "0.2", default-features = false }
+data-encoding = "2"
+hmac = "0.13"
+percent-encoding = "2"
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
+rand = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha1 = "0.11"
+sha2 = "0.11"
+subtle = "2"
+thiserror = "2"
+
+[dev-dependencies]
+laravel-rust = { version = "0.2", default-features = false, features = ["minijinja"] }

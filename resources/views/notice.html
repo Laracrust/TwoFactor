@@ -1,0 +1,14 @@
+{% extends "two-factor::layout" %}
+
+{% block card_body %}
+    <p class="text-center">
+        You need to enable Two-Factor Authentication.
+    </p>
+    {% if url is defined %}
+        <div class="col-auto mb-3">
+            <a href="{{ url }}" class="btn btn-primary btn-lg">
+                Go to enable Two-Factor Authentication. &raquo;
+            </a>
+        </div>
+    {% endif %}
+{% endblock %}
