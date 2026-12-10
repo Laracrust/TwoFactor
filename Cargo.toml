@@ -25,7 +25,7 @@ postgres = ["laravel-rust/database-postgres"]
 mysql = ["laravel-rust/database-mysql"]
 
 [dependencies]
-laravel-rust = { version = "0.2", default-features = false }
+laravel-rust = { version = "0.3", default-features = false }
 data-encoding = "2"
 hmac = "0.13"
 percent-encoding = "2"
@@ -39,4 +39,4 @@ subtle = "2"
 thiserror = "2"
 
 [dev-dependencies]
-laravel-rust = { version = "0.2", default-features = false, features = ["minijinja"] }
+laravel-rust = { version = "0.3", default-features = false, features = ["minijinja"] }

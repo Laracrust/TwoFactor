@@ -24,7 +24,7 @@ Your support allows me to keep this package free, up-to-date and maintainable. A
 ## Requirements
 
 * Rust 1.99 or later (edition 2024)
-* Laravel Rust 0.2 (`laravel-rust`)
+* Laravel Rust 0.3 (`laravel-rust`)
 
 ## Installation
 
@@ -672,9 +672,9 @@ To add custom columns, write a migration of your own that alters the table:
 
 ```rust
 // database/migrations/2026_12_05_000000_add_alias_to_two_factor_authentications_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .alter("two_factor_authentications", |table| {
             table.string("alias").nullable();
@@ -703,7 +703,7 @@ This package includes Laravel Boost AI Guidelines for your agents, and the follo
 
 > [!NOTE]
 >
-> `laravel-rust` 0.2 does not yet include a package Boost consumer command (equivalent to `php artisan boost:update`). These files are pickup-ready for when framework support lands, and are usable directly by AI coding agents reading this repository today.
+> `laravel-rust` 0.3 does not yet include a package Boost consumer command (equivalent to `php artisan boost:update`). These files are pickup-ready for when framework support lands, and are usable directly by AI coding agents reading this repository today.
 
 ## Deviations from PHP
 
