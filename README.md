@@ -727,7 +727,7 @@ This port follows Laravel Rust idioms where they diverge from PHP Laravel:
 | Safe device cookie | Queued with `cookie()->queue()` | Returned to the caller to attach with `with_cookie` | No cookie queue |
 | Safe device bypass flag | `wasTwoFactorBypassedBySafeDevice()` on the user | `Verification::SafeDevice` / `bypassed_by_safe_device()` | No per-request user state |
 | `TwoFactor::hasCode()` closures | Callbacks for `Auth::attemptWhen()` | `TwoFactor::new().validate(&user, &request)` | No `attemptWhen` |
-| Validation rule | `totp`, `totp:code` string rules | `TotpCode::new(user)` / `code_only(user)`, added in `ValidatesRequest::rules` | Typed rules; a rule cannot reach the request, so it receives the user |
+| Validation rule | `totp`, `totp:code` string rules | `TotpCode::new(user)` / `code_only(user)`, added in `ValidatesRequest::rules` | Typed rules. `Field::request` is private in laravel-rust 0.3.0, so the rule cannot reach the request and receives the user instead |
 | `makeTwoFactorCode($at, $offset)` | Any date | `make_two_factor_code(offset)`; `TwoFactorAuthentication::make_code_at(at, offset)` for other times | Time travel covers tests |
 | Used-code cache | `has` then `set` | Atomic `add` | Prevents a replay race across workers |
 | `otpauth://` URI | No `period` parameter | Adds `period` | Apps default to 30 seconds otherwise |
