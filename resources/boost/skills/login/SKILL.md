@@ -73,18 +73,32 @@ route
 
 ## Validate a code in an input
 
+A rule cannot reach the request, so add `TotpCode` with the user from the input's `rules` function:
+
 ```rust
 use laracrust_two_factor::TotpCode;
+use laravel::validation::{Rule, Rules, ValidatesRequest};
 
 #[laravel::input]
-#[validate(authenticated)]
 pub struct CheckCode {
-    #[validate(required, TotpCode::<User>::new())]
+    #[validate(required)]
     code: String,
+}
+
+impl ValidatesRequest for CheckCode {
+    async fn authorize(request: &Request) -> laravel::Result<bool> {
+        request.authenticated().await
+    }
+
+    async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
+        let user = request.user::<User>().await?;
+
+        Ok(rules.field("code", [Rule::custom(TotpCode::new(user))]))
+    }
 }
 ```
 
-Use `TotpCode::<User>::code_only()` to reject recovery codes. Validate with `Valid<T>` or `request.validate()`, never `request.parse()`, which skips rules.
+Use `TotpCode::code_only(user)` to reject recovery codes. Validate with `Valid<T>` or `request.validate()`, never `request.parse()`, which skips rules.
 
 ## Throttle with Two-Factor
 

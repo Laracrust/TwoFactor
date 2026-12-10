@@ -482,16 +482,30 @@ To clear the attempts of a request, call `ThrottleWithTwoFactor::<User>::clear_a
 
 ## Validation
 
-Sometimes you may want to manually trigger a TOTP validation in any part of your application for the authenticated user. You can validate a TOTP code for the authenticated user using the `TotpCode` rule.
+Sometimes you may want to manually trigger a TOTP validation in any part of your application for the authenticated user. You can validate a TOTP code for a user using the `TotpCode` rule.
+
+A rule cannot reach the request in Laravel Rust, so give the user to the rule from the `rules` function of the input:
 
 ```rust
 use laracrust_two_factor::TotpCode;
+use laravel::validation::{Rule, Rules, ValidatesRequest};
 
 #[laravel::input]
-#[validate(authenticated)]
 pub struct CheckTotp {
-    #[validate(required, TotpCode::<User>::new())]
+    #[validate(required)]
     code: String,
+}
+
+impl ValidatesRequest for CheckTotp {
+    async fn authorize(request: &Request) -> laravel::Result<bool> {
+        request.authenticated().await
+    }
+
+    async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
+        let user = request.user::<User>().await?;
+
+        Ok(rules.field("code", [Rule::custom(TotpCode::new(user))]))
+    }
 }
 
 pub async fn check_totp(Valid(form): Valid<CheckTotp>) -> laravel::Result<()> {
@@ -499,11 +513,11 @@ pub async fn check_totp(Valid(form): Valid<CheckTotp>) -> laravel::Result<()> {
 }
 ```
 
-This rule will succeed only if the user is authenticated, it has Two-Factor Authentication enabled, and the code is correct or is a recovery code.
+This rule will succeed only if it receives a user, the user has Two-Factor Authentication enabled, and the code is correct or is a recovery code.
 
 > [!TIP]
 >
-> You can enforce the rule to NOT use recovery codes using `TotpCode::<User>::code_only()`.
+> You can enforce the rule to NOT use recovery codes using `TotpCode::code_only(user)`.
 
 ## Translations
 
@@ -713,7 +727,7 @@ This port follows Laravel Rust idioms where they diverge from PHP Laravel:
 | Safe device cookie | Queued with `cookie()->queue()` | Returned to the caller to attach with `with_cookie` | No cookie queue |
 | Safe device bypass flag | `wasTwoFactorBypassedBySafeDevice()` on the user | `Verification::SafeDevice` / `bypassed_by_safe_device()` | No per-request user state |
 | `TwoFactor::hasCode()` closures | Callbacks for `Auth::attemptWhen()` | `TwoFactor::new().validate(&user, &request)` | No `attemptWhen` |
-| Validation rule | `totp`, `totp:code` string rules | `TotpCode::<User>::new()` / `code_only()` | Typed rules |
+| Validation rule | `totp`, `totp:code` string rules | `TotpCode::new(user)` / `code_only(user)`, added in `ValidatesRequest::rules` | Typed rules; a rule cannot reach the request, so it receives the user |
 | `makeTwoFactorCode($at, $offset)` | Any date | `make_two_factor_code(offset)`; `TwoFactorAuthentication::make_code_at(at, offset)` for other times | Time travel covers tests |
 | Used-code cache | `has` then `set` | Atomic `add` | Prevents a replay race across workers |
 | `otpauth://` URI | No `period` parameter | Adds `period` | Apps default to 30 seconds otherwise |

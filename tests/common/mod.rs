@@ -14,7 +14,7 @@ use laravel::hash::{Password, PasswordHash};
 use laravel::http::{IntoResponse, Request, Response};
 use laravel::model::{self, create, model};
 use laravel::time::Timestamp;
-use laravel::validation::Valid;
+use laravel::validation::{Rule, Rules, Valid, ValidatesRequest};
 
 /// Password every test user logs in with.
 pub const PASSWORD: &str = "secret-password";
@@ -84,18 +84,40 @@ async fn login(auth: Auth<User>, request: Request) -> laravel::Result<Response> 
 
 /// Input checked by the `TotpCode` rule, accepting recovery codes.
 #[laravel::input]
-#[validate(authenticated)]
 pub struct CheckCode {
-    #[validate(required, TotpCode::<User>::new())]
+    #[validate(required)]
     code: String,
+}
+
+impl ValidatesRequest for CheckCode {
+    async fn authorize(request: &Request) -> laravel::Result<bool> {
+        request.authenticated().await
+    }
+
+    async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
+        let user = request.user::<User>().await?;
+
+        Ok(rules.field("code", [Rule::custom(TotpCode::new(user))]))
+    }
 }
 
 /// Input checked by the `TotpCode` rule, rejecting recovery codes.
 #[laravel::input]
-#[validate(authenticated)]
 pub struct CheckCodeOnly {
-    #[validate(required, TotpCode::<User>::code_only())]
+    #[validate(required)]
     code: String,
+}
+
+impl ValidatesRequest for CheckCodeOnly {
+    async fn authorize(request: &Request) -> laravel::Result<bool> {
+        request.authenticated().await
+    }
+
+    async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
+        let user = request.user::<User>().await?;
+
+        Ok(rules.field("code", [Rule::custom(TotpCode::code_only(user))]))
+    }
 }
 
 /// Answers `"valid"` once `CheckCode` validates.

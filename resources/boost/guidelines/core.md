@@ -5,5 +5,5 @@
 - Never store, log, or serialize the shared secret or recovery codes yourself. They are `Encrypted` columns on `TwoFactorAuthentication`; show them only through `to_qr()`, `to_uri()`, `to_string()`, and `get_recovery_codes()` right after enabling.
 - Always show recovery codes to the user once after `confirm_two_factor_auth()` succeeds, and warn that losing them and the authenticator app locks the account.
 - Configuration is code-set in `with_config` through `config.section_mut::<TwoFactorConfig>()`. Only `OTP_TOTP_ISSUER` and `OTP_THROTTLE` come from the environment. Do not change `totp` digits, seconds, or algorithm unless the developer asks, since public authenticator apps may not support other values.
-- Middleware and rules are generic over the user model: `RequireTwoFactorEnabled::<User>`, `ConfirmTwoFactorCode::<User>`, `ThrottleWithTwoFactor::<User>`, `TotpCode::<User>`.
+- Middleware is generic over the user model: `RequireTwoFactorEnabled::<User>`, `ConfirmTwoFactorCode::<User>`, `ThrottleWithTwoFactor::<User>`. The `TotpCode` rule receives the user: `TotpCode::new(request.user::<User>().await?)`.
 - Activate the `laracrust-two-factor-login` skill when writing login handlers, confirmation routes, or throttling.
