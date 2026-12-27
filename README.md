@@ -24,7 +24,7 @@ Your support allows me to keep this package free, up-to-date and maintainable. A
 ## Requirements
 
 * Rust 1.99 or later (edition 2024)
-* Laravel Rust 0.3 (`laravel-rust`)
+* Laravel Rust 0.7 (`laravel-rust`)
 
 ## Installation
 
@@ -55,6 +55,10 @@ This package adds a trait to detect if a user, after the credentials are deemed 
 It includes custom views and a helper to handle the Two-Factor authentication itself during login attempts.
 
 Works without middleware or new guards, but you can go full manual if you want.
+
+> [!NOTE]
+>
+> Since 0.6, Laravel Rust has its own [two-factor authentication](https://github.com/laravel/rust-framework/blob/0.x/docs/two-factor-authentication.md), with types also named `TwoFactor` and `TwoFactorAuthenticatable`. Pick one of the two for your user model. Laravel keeps the credentials in a `two_factor` field of the user, so don't add that field when you use this package, which keeps them in its own table.
 
 ## Set up
 
@@ -521,7 +525,7 @@ This rule will succeed only if it receives a user, the user has Two-Factor Authe
 
 ## Translations
 
-Laravel Rust has no translation system yet, so the package ships its English lines as constants in `laracrust_two_factor::messages`, used by the views and responses.
+The crate ships fixed English messages and does not use Laravel's translations yet. The lines are constants in `laracrust_two_factor::messages`, used by the views and responses.
 
 ```rust
 use laracrust_two_factor::messages;
@@ -703,7 +707,7 @@ This package includes Laravel Boost AI Guidelines for your agents, and the follo
 
 > [!NOTE]
 >
-> `laravel-rust` 0.3 does not yet include a package Boost consumer command (equivalent to `php artisan boost:update`). These files are pickup-ready for when framework support lands, and are usable directly by AI coding agents reading this repository today.
+> `laravel-rust` 0.7 does not yet include a package Boost consumer command (equivalent to `php artisan boost:update`). These files are pickup-ready for when framework support lands, and are usable directly by AI coding agents reading this repository today.
 
 ## Deviations from PHP
 
@@ -727,12 +731,12 @@ This port follows Laravel Rust idioms where they diverge from PHP Laravel:
 | Safe device cookie | Queued with `cookie()->queue()` | Returned to the caller to attach with `with_cookie` | No cookie queue |
 | Safe device bypass flag | `wasTwoFactorBypassedBySafeDevice()` on the user | `Verification::SafeDevice` / `bypassed_by_safe_device()` | No per-request user state |
 | `TwoFactor::hasCode()` closures | Callbacks for `Auth::attemptWhen()` | `TwoFactor::new().validate(&user, &request)` | No `attemptWhen` |
-| Validation rule | `totp`, `totp:code` string rules | `TotpCode::new(user)` / `code_only(user)`, added in `ValidatesRequest::rules` | Typed rules. `Field::request` is private in laravel-rust 0.3.0, so the rule cannot reach the request and receives the user instead |
+| Validation rule | `totp`, `totp:code` string rules | `TotpCode::new(user)` / `code_only(user)`, added in `ValidatesRequest::rules` | Typed rules. `Field::request` is private in laravel-rust 0.7, so the rule cannot reach the request and receives the user instead |
 | `makeTwoFactorCode($at, $offset)` | Any date | `make_two_factor_code(offset)`; `TwoFactorAuthentication::make_code_at(at, offset)` for other times | Time travel covers tests |
 | Used-code cache | `has` then `set` | Atomic `add` | Prevents a replay race across workers |
 | `otpauth://` URI | No `period` parameter | Adds `period` | Apps default to 30 seconds otherwise |
 | QR margin | Exact margin | Standard quiet zone when the margin is above zero | The `qrcode` crate only toggles it |
-| Translations | Publishable `lang/` files | English constants in `messages` | No translation system |
+| Translations | Publishable `lang/` files | English constants in `messages` | The crate ships fixed English messages and does not use Laravel's translations yet |
 | Facade | `Auth2FA` | Removed | No facades |
 
 ## Security

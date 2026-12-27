@@ -6,6 +6,10 @@ on:
   push:
   pull_request:
 
+env:
+  # No debug information: with it, the coverage job fills the runner's disk and the linker dies.
+  CARGO_PROFILE_DEV_DEBUG: 0
+
 jobs:
 
   byte_level:
