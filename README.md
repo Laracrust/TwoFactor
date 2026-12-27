@@ -24,7 +24,7 @@ Your support allows me to keep this package free, up-to-date and maintainable. A
 ## Requirements
 
 * Rust 1.99 or later (edition 2024)
-* Laravel Rust 0.3 (`laravel-rust`)
+* Laravel Rust 0.7 (`laravel-rust`)
 
 ## Installation
 
@@ -703,7 +703,7 @@ This package includes Laravel Boost AI Guidelines for your agents, and the follo
 
 > [!NOTE]
 >
-> `laravel-rust` 0.3 does not yet include a package Boost consumer command (equivalent to `php artisan boost:update`). These files are pickup-ready for when framework support lands, and are usable directly by AI coding agents reading this repository today.
+> `laravel-rust` 0.7 does not yet include a package Boost consumer command (equivalent to `php artisan boost:update`). These files are pickup-ready for when framework support lands, and are usable directly by AI coding agents reading this repository today.
 
 ## Deviations from PHP
 
@@ -727,7 +727,7 @@ This port follows Laravel Rust idioms where they diverge from PHP Laravel:
 | Safe device cookie | Queued with `cookie()->queue()` | Returned to the caller to attach with `with_cookie` | No cookie queue |
 | Safe device bypass flag | `wasTwoFactorBypassedBySafeDevice()` on the user | `Verification::SafeDevice` / `bypassed_by_safe_device()` | No per-request user state |
 | `TwoFactor::hasCode()` closures | Callbacks for `Auth::attemptWhen()` | `TwoFactor::new().validate(&user, &request)` | No `attemptWhen` |
-| Validation rule | `totp`, `totp:code` string rules | `TotpCode::new(user)` / `code_only(user)`, added in `ValidatesRequest::rules` | Typed rules. `Field::request` is private in laravel-rust 0.3.0, so the rule cannot reach the request and receives the user instead |
+| Validation rule | `totp`, `totp:code` string rules | `TotpCode::new(user)` / `code_only(user)`, added in `ValidatesRequest::rules` | Typed rules. `Field::request` is private in laravel-rust 0.7.0, so the rule cannot reach the request and receives the user instead |
 | `makeTwoFactorCode($at, $offset)` | Any date | `make_two_factor_code(offset)`; `TwoFactorAuthentication::make_code_at(at, offset)` for other times | Time travel covers tests |
 | Used-code cache | `has` then `set` | Atomic `add` | Prevents a replay race across workers |
 | `otpauth://` URI | No `period` parameter | Adds `period` | Apps default to 30 seconds otherwise |
