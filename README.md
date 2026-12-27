@@ -56,6 +56,10 @@ It includes custom views and a helper to handle the Two-Factor authentication it
 
 Works without middleware or new guards, but you can go full manual if you want.
 
+> [!NOTE]
+>
+> Since 0.6, Laravel Rust has its own [two-factor authentication](https://github.com/laravel/rust-framework/blob/0.x/docs/two-factor-authentication.md), with types also named `TwoFactor` and `TwoFactorAuthenticatable`. Pick one of the two for your user model. Laravel keeps the credentials in a `two_factor` field of the user, so don't add that field when you use this package, which keeps them in its own table.
+
 ## Set up
 
 1. Register `TwoFactorServiceProvider` when configuring your application. It registers the configuration, the views, and the migration of the `two_factor_authentications` table.
@@ -521,7 +525,7 @@ This rule will succeed only if it receives a user, the user has Two-Factor Authe
 
 ## Translations
 
-Laravel Rust has no translation system yet, so the package ships its English lines as constants in `laracrust_two_factor::messages`, used by the views and responses.
+The crate ships fixed English messages and does not use Laravel's translations yet. The lines are constants in `laracrust_two_factor::messages`, used by the views and responses.
 
 ```rust
 use laracrust_two_factor::messages;
@@ -727,12 +731,12 @@ This port follows Laravel Rust idioms where they diverge from PHP Laravel:
 | Safe device cookie | Queued with `cookie()->queue()` | Returned to the caller to attach with `with_cookie` | No cookie queue |
 | Safe device bypass flag | `wasTwoFactorBypassedBySafeDevice()` on the user | `Verification::SafeDevice` / `bypassed_by_safe_device()` | No per-request user state |
 | `TwoFactor::hasCode()` closures | Callbacks for `Auth::attemptWhen()` | `TwoFactor::new().validate(&user, &request)` | No `attemptWhen` |
-| Validation rule | `totp`, `totp:code` string rules | `TotpCode::new(user)` / `code_only(user)`, added in `ValidatesRequest::rules` | Typed rules. `Field::request` is private in laravel-rust 0.7.0, so the rule cannot reach the request and receives the user instead |
+| Validation rule | `totp`, `totp:code` string rules | `TotpCode::new(user)` / `code_only(user)`, added in `ValidatesRequest::rules` | Typed rules. `Field::request` is private in laravel-rust 0.7, so the rule cannot reach the request and receives the user instead |
 | `makeTwoFactorCode($at, $offset)` | Any date | `make_two_factor_code(offset)`; `TwoFactorAuthentication::make_code_at(at, offset)` for other times | Time travel covers tests |
 | Used-code cache | `has` then `set` | Atomic `add` | Prevents a replay race across workers |
 | `otpauth://` URI | No `period` parameter | Adds `period` | Apps default to 30 seconds otherwise |
 | QR margin | Exact margin | Standard quiet zone when the margin is above zero | The `qrcode` crate only toggles it |
-| Translations | Publishable `lang/` files | English constants in `messages` | No translation system |
+| Translations | Publishable `lang/` files | English constants in `messages` | The crate ships fixed English messages and does not use Laravel's translations yet |
 | Facade | `Auth2FA` | Removed | No facades |
 
 ## Security
